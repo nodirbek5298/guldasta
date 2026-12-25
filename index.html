@@ -17,18 +17,17 @@ body{margin:0;overflow:hidden;color:var(--ink);font:15px/1.4 "JetBrains Mono",ui
  background:radial-gradient(ellipse 75% 48% at 50% 42%,#4a0534 0,#26021c 48%,#0b0109 100%) #0b0109}
 #stage{position:fixed;inset:0;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}#stage:active{cursor:grabbing}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#bg{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse 78% 46% at 50% 44%,#5a0a40 0,#2a0320 46%,#0c010a 100%)}
-#bg i{position:absolute;border-radius:50%;background:radial-gradient(circle,#ff6fae16 0,#ff6fae1c 78%,#ff6fae30 92%,#ff6fae00 100%);animation:drift 14s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(14px,-22px)}}
-#halo{position:fixed;left:50%;top:44%;width:min(130vw,820px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ff3f9a55 0,#ff2d8f22 38%,#ff2d8f00 68%);opacity:.55;transition:opacity 1.2s}
+#bg{position:fixed;inset:0;overflow:hidden;background:#1a0517}
+#bg img{position:absolute;left:50%;top:50%;width:max(112vw,112vh);height:max(112vw,112vh);margin:calc(max(112vw,112vh)/-2) 0 0 calc(max(112vw,112vh)/-2);max-width:none;will-change:transform;object-fit:cover}
+#halo{position:fixed;left:50%;top:44%;width:min(130vw,820px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ff3f9a55 0,#ff2d8f22 38%,#ff2d8f00 68%);opacity:.42;transition:opacity 1.2s}
 #halo.hot{opacity:1.25}
 #spark{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff8 0,#ffb3d488 22%,#ff5fa800 68%);transition:opacity .5s}
 #spark::after{content:"♥";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:22px system-ui,sans-serif;text-shadow:0 0 10px #ff2d8f;animation:beat 1.3s infinite}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<div id="bg" aria-hidden="true"></div><div id="halo"></div>
+#hint,nav button,#gate small{text-shadow:0 1px 6px #14030f,0 0 14px #14030f}#hint,nav button{color:#ffc4dc}</style></head><body>
+<div id="bg" aria-hidden="true"><img id="bgF" src="media/bg.jpg" alt=""><img id="bgN" src="media/near.webp" alt=""></div><div id="halo"></div>
 <div id="stage" role="img" aria-label="Dunyo tillaridagi “seni yaxshi ko‘raman” so‘zlaridan yaratilgan 3D atirgullar guldastasi"></div>
 <audio id="song" src="media/song.m4a" loop preload="auto"></audio><div id="spark" class="gone"></div>
 
@@ -115,6 +114,7 @@ nav{transition:opacity .8s}
 </span><small>Ochish uchun konvertni bos</small></button>
 
 <script src="geom.js"></script>
+<script src="ask.js"></script>
 <script>
 {
 /* ====== Matnlarni shu yerda o‘zgartiring ====== */
@@ -228,10 +228,10 @@ Ez ji te hez dikim|kurdcha
 const $=i=>document.getElementById(i),stage=$('stage'),say=$('say'),tag=$('tag'),nav=document.querySelector('nav'),spark=$('spark'),gate=$('gate'),song=$('song'),note=$('note');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('gateT').textContent=NAME;$('to').textContent=NAME+' uchun';$('endT').textContent=FINAL;$('cnt').textContent=`${LANGS.length} tilda: seni yaxshi ko‘raman`;
-$('bg').innerHTML=[[14,9,17],[24,15,14],[78,6,12],[8,34,9],[88,62,15],[62,84,13],[30,90,10],[92,22,8],[46,4,7],[4,72,12]].map(([x,y,r],i)=>`<i style="left:${x}%;top:${y}%;width:${r}vmin;height:${r}vmin;margin:-${r/2}vmin;animation-delay:-${i*3}s"></i>`).join('');
+const bgF=$('bgF'),bgN=$('bgN');
 
 /* ---------- holat ---------- */
-let opened=0,go=0,ready=0,T=0,clock=0,last=0,mo=0,heart=0,kick=0,fall=0,fwT=0,on=1;
+let fwB=0,opened=0,go=0,ready=0,T=0,clock=0,last=0,mo=0,heart=0,kick=0,fall=0,fwT=0,on=1;
 let yaw=0,pit=0,vy=0,vp=0,zoom=1,drag=0,foc=0,sel=-1,W2=1,H2=1,dpr=1,slow=16,typed=-1,V,P,VP,eye=[0,0,0];
 const fp=[0,.8,.5],read=new Set();
 const play=()=>{const p=song.play();p&&p.catch(()=>{})};
@@ -404,13 +404,14 @@ const pj=(x,y,z)=>{const q=mul(VP,TR(x,y,z)),w=q[15];return[(q[12]/w*.5+.5)*W2,(
 
 /* ---------- har kadr ---------- */
 let hk='';
-const hud=()=>{const vis=T>10&&!heart&&mo<.2&&sel<0&&foc<.3,[x,y,u]=pj(0,W,Z+.2),tw=tag.offsetWidth,th=tag.offsetHeight,a=.24+(calm?0:.05*Math.sin(clock*1.3)),TX=Math.max(8,Math.min(W2-tw*Math.cos(a)-12,x+u*.72)),TY=Math.max(90,Math.min(H2-th-104-tw*.25,y+u));
+let bk2='';const par=()=>{if(calm)return;const a=Math.sin(yaw+.3*Math.sin(clock*.28)*(1-.7*foc)),p=pit*(1-foc),z=1+foc*.05,k=a.toFixed(3)+p.toFixed(3)+z.toFixed(3);if(k===bk2)return;bk2=k;bgF.style.transform=`translate3d(${(-a*16).toFixed(1)}px,${(-p*14).toFixed(1)}px,0) scale(${z})`;bgN.style.transform=`translate3d(${(-a*38).toFixed(1)}px,${(-p*46+foc*40).toFixed(1)}px,0) scale(${1+foc*.12})`};
+const hud=()=>{par();const vis=T>10&&!heart&&mo<.2&&sel<0&&foc<.3,[x,y,u]=pj(0,W,Z+.2),tw=tag.offsetWidth,th=tag.offsetHeight,a=.24+(calm?0:.05*Math.sin(clock*1.3)),TX=Math.max(8,Math.min(W2-tw*Math.cos(a)-12,x+u*.72)),TY=Math.max(90,Math.min(H2-th-104-tw*.25,y+u));
  tag.classList.toggle('gone',!vis);$('line').classList.toggle('gone',!vis||V[10]<.05);if(vis){tag.style.transform=`translate(${TX}px,${TY}px) rotate(${a}rad)`;$('str').setAttribute('d',`M${x} ${y}Q${x+(TX-x)*.35} ${TY+th*.3} ${TX+16} ${TY+th/2}`)}
  const n=Math.max(0,Math.min(NAME.length,Math.floor((T-10.3)*8)));if(n!==typed){typed=n;tag.textContent=NAME.slice(0,n)||'\u00a0'}
  const nx=[0,1,2,3,4,5,6].find(i=>!read.has(i)),sp=T>12&&!heart&&sel<0&&foc<.2&&nx!==undefined&&!drag&&Math.abs(vy)<.3;let show=sp;if(sp){const o=ROSES[nx][0],[X1,Y1]=pj(o[0],o[1]+.12,o[2]);spark.style.transform=`translate(${X1}px,${Y1}px)`;const c=Math.cos(yaw);show=c>.35}spark.classList.toggle('gone',!show);
  const c=read.size,k=c+'|'+(T>12&&!heart)+(sel<0);if(k!==hk){hk=k;$('hint').classList.toggle('gone',!(T>12&&!heart));$('hh').textContent='♥'.repeat(c)+'♡'.repeat(7-c);$('ht').textContent=sel>=0?'':c?c<7?'Yana '+(7-c)+' ta atirgul seni kutyapti':'Yorliqni bossang, yurak qaytadi':'Atirgullarni bos, guldastani aylantir'}};
 const step=dt=>{clock+=dt;if(go&&T<30)T+=dt;if(go)fall=Math.min(1,fall+dt/2.5);
- mo=heart?Math.min(1,mo+dt/(calm?.01:2.6)):Math.max(0,mo-dt/(calm?.01:2.2));if(mo>.75)fwT+=dt;kick*=Math.exp(-dt*3.2);if(kick<.004)kick=0;
+ mo=heart?Math.min(1,mo+dt/(calm?.01:2.6)):Math.max(0,mo-dt/(calm?.01:2.2));if(mo>.75)fwT+=dt*(fwB?1.7:1);kick*=Math.exp(-dt*3.2);if(kick<.004)kick=0;
  foc=sel>=0?Math.min(1,foc+dt/(calm?.01:1.1)):Math.max(0,foc-dt/(calm?.01:1));
  if(sel>=0){const o=ROSES[sel][0],k=Math.min(1,dt*(foc<.05?60:4));for(let i=0;i<3;i++)fp[i]+=(o[i]-fp[i])*k;const t=Math.round(yaw/TAU)*TAU;yaw+=(t-yaw)*Math.min(1,dt*3.5);vy=0}
  else if(!drag){yaw+=vy*dt;pit=Math.max(-.62,Math.min(1.05,pit+vp*dt));const f=Math.exp(-dt*1.9);vy*=f;vp*=f}};
@@ -419,7 +420,8 @@ const tick=ms=>{requestAnimationFrame(tick);if(document.hidden)return;const raw=
 /* ---------- gaplar ---------- */
 const showNote=i=>{sel=i;read.add(i);const n=read.size;$('nt').textContent=NOTES[i];$('nn').textContent=n<7?n+'/7 · yopish uchun bos':'7/7 · oxirgi sirni ochish uchun bos';note.classList.remove('gone');say.classList.add('off');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 const hideNote=()=>{if(sel<0)return;sel=-1;note.classList.add('gone');if(read.size>6&&!heart)setTimeout(()=>{if(sel<0)open(1)},900);else say.classList.remove('off')};
-const open=h=>{heart=h;say.classList.toggle('off',!!h);$('end').classList.toggle('gone',!h);$('halo').classList.toggle('hot',!!h)};
+const open=h=>{heart=h;say.classList.toggle('off',!!h);$('end').classList.toggle('gone',!h);$('halo').classList.toggle('hot',!!h);h?Ask.show(5400):Ask.hide()};
+Ask.name=NAME;Ask.onyes=()=>{fwB=1};
 note.onclick=hideNote;tag.onclick=()=>open(1);
 const pick=(x,y)=>{let b=-1,bz=1e9;ROSES.forEach(([o,s],i)=>{const[X1,Y1,u,w]=pj(o[0],o[1]+.12*s,o[2]),e=Math.hypot(x-X1,(y-Y1)*1.3)/(u*s);if(e<1.05&&w+e*1.6<bz){bz=w+e*1.6;b=i}});return b};
 const pop=(x,y)=>{const[t,l]=LANGS[Math.random()*LANGS.length|0],e=document.createElement('div'),i=document.createElement('i');e.className='pop';e.textContent=t;i.textContent=l;e.append(i);e.style.left=Math.max(110,Math.min(W2-110,x))+'px';e.style.top=y+'px';document.body.append(e);setTimeout(()=>e.remove(),2100)};
@@ -430,7 +432,7 @@ stage.onpointerdown=e=>{try{stage.setPointerCapture(e.pointerId)}catch(x){}pts.s
 stage.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(heart||sel>=0)return;
  if(pts.size===1){const k=5.2/Math.min(W2,700),dt=Math.max(.008,(e.timeStamp-tl)/1000);tl=e.timeStamp;yaw+=dx*k;pit=Math.max(-.62,Math.min(1.05,pit+dy*k*.6));vy=vy*.6+dx*k/dt*.4;vp=vp*.6+dy*k*.6/dt*.4}
  else{const[a,b]=[...pts.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.4,Math.min(1.35,zoom*pinch/l));pinch=l}};
-stage.onpointerup=stage.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(!pts.size){drag=0;if(e.timeStamp-tl>90)vy=vp=0;vy=Math.max(-7,Math.min(7,vy));vp=Math.max(-3,Math.min(3,vp))}
+stage.onpointerup=stage.onpointercancel=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);pinch=0;if(!pts.size){drag=0;if(e.timeStamp-tl>90)vy=vp=0;vy=Math.max(-7,Math.min(7,vy));vp=Math.max(-3,Math.min(3,vp))}
  if(e.type!=='pointerup'||moved>9||pts.size)return;if(heart)return open(0);if(sel>=0)return hideNote();if(T<11)return;const i=pick(e.clientX,e.clientY);if(i>=0&&i<7)showNote(i);else{pop(e.clientX,e.clientY);if(!calm)kick=.5}};
 stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(1.35,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
 for(const t of['gesturestart','touchmove'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
@@ -450,6 +452,6 @@ const start=async()=>{try{light=await Promise.race([fetch('light.bin').then(r=>r
 requestAnimationFrame(()=>setTimeout(start,50));
 self.dbg=()=>({T:+T.toFixed(1),yaw:+yaw.toFixed(2),pit:+pit.toFixed(2),sel,read:read.size,mo:+mo.toFixed(2),losses,dpr:+dpr.toFixed(2),low:X&&X.low,ready,go,song:!song.paused,light:!!light});
 self.lose=()=>X.gl.getExtension('WEBGL_lose_context').loseContext();self.rose=i=>{const o=ROSES[i][0];return pj(o[0],o[1]+.12,o[2])};
-self.shot=(t,o={})=>{T=clock=t;go=1;fall=1;yaw=o.yaw||0;pit=o.pit||0;mo=heart=o.h||0;fwT=5;zoom=o.z||1;sel=o.sel==null?-1:o.sel;foc=sel>=0?1:0;if(sel>=0)for(let i=0;i<3;i++)fp[i]=ROSES[sel][0][i];camera();X.draw();hud()};
+self.shot=(t,o={})=>{T=clock=t;go=1;fall=o.f==null?1:o.f;yaw=o.yaw||0;pit=o.pit||0;mo=heart=o.h||0;fwT=5;zoom=o.z||1;sel=o.sel==null?-1:o.sel;foc=sel>=0?1:0;if(sel>=0)for(let i=0;i<3;i++)fp[i]=ROSES[sel][0][i];camera();X.draw();hud()};
 }
 </script></body></html>

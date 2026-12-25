@@ -122,6 +122,7 @@ nav{transition:opacity .8s}
   <path fill="#d42a59" stroke="#ff9db8" stroke-opacity=".6" stroke-width="1.2" d="M50 70C35 58 28 51 28 42c0-7 5-11 11-11 5 0 9 3 11 7 2-4 6-7 11-7 6 0 11 4 11 11 0 9-7 16-22 28Z"/></svg></span>
 </span><small>Ochish uchun konvertni bos</small></button>
 
+<script src="ask.js"></script>
 <script>
 {
 /* ====== Matnlarni shu yerda o‘zgartiring ====== */
@@ -261,9 +262,9 @@ const toLoop=()=>{mode='loop';const v=V.loop;try{v.currentTime=0}catch(e){}go(v)
 setInterval(()=>{if(mode==='intro'&&!document.hidden){const v=V.intro;if(v.error||(v.currentTime<.05&&performance.now()-bringT>7000)||(performance.now()-bringT>40000))toLoop()}},700);
 
 /* ---- yurak ---- */
-const heart=()=>{hide(1);mode='morph';tick();say.classList.add('off');const v=V.morph;try{v.currentTime=0}catch(e){}go(v);later(v,'timeupdate',()=>{if(mode==='morph')v.className='on'},500);setTimeout(()=>$('end').classList.toggle('gone',mode!=='morph'&&mode!=='heart'),2300);
+const heart=()=>{Ask.show(6400);hide(1);mode='morph';tick();say.classList.add('off');const v=V.morph;try{v.currentTime=0}catch(e){}go(v);later(v,'timeupdate',()=>{if(mode==='morph')v.className='on'},500);setTimeout(()=>$('end').classList.toggle('gone',mode!=='morph'&&mode!=='heart'),2300);
  later(v,'ended',()=>{if(mode!=='morph')return;mode='heart';const h=V.heart;try{h.currentTime=0}catch(e){}go(h);later(h,'timeupdate',()=>{if(mode==='heart')h.className='on'},500)},6500)};
-const back=()=>{mode='loop';$('end').classList.add('gone');V.morph.className=V.heart.className='';V.heart.pause();go(V.loop);say.classList.remove('off')};
+Ask.name=NAME;const back=()=>{Ask.hide();mode='loop';$('end').classList.add('gone');V.morph.className=V.heart.className='';V.heart.pause();go(V.loop);say.classList.remove('off')};
 tag.onclick=heart;
 
 /* ---- atirgullar ---- */
@@ -290,7 +291,7 @@ const loop=()=>{tick();requestAnimationFrame(loop)};loop();
 setInterval(()=>{if(document.hidden)return;say.classList.add('off');setTimeout(()=>{li=(li+1)%LANGS.length;$('sayT').textContent=LANGS[li][0];$('sayL').textContent=LANGS[li][1];say.classList.toggle('off',!((mode==='loop'||mode==='intro')&&sel<0))},350)},2300);
 
 /* ---- tugmalar ---- */
-$('again').onclick=()=>{read.clear();hide(1);$('end').classList.add('gone');say.classList.remove('off');V.heart.pause();V.morph.pause();if(on){try{song.currentTime=0}catch(e){}go(song)}intro()};
+$('again').onclick=()=>{Ask.hide();read.clear();hide(1);$('end').classList.add('gone');say.classList.remove('off');V.heart.pause();V.morph.pause();if(on){try{song.currentTime=0}catch(e){}go(song)}intro()};
 $('mus').onclick=()=>{on=on?0:1;$('mus').textContent=on?'Musiqani o‘chirish':'Musiqani yoqish';on?go(song):song.pause()};
 document.addEventListener('visibilitychange',()=>{if(mode==='gate')return;const v=V[mode];if(document.hidden){song.pause();v&&v.pause()}else{on&&go(song);v&&go(v)}});
 window.dbg=()=>({mode,sel,read:read.size,song:!song.paused,t:+song.currentTime.toFixed(1),intro:+V.intro.currentTime.toFixed(1),loop:+V.loop.currentTime.toFixed(1),err:Object.values(V).map(v=>v.error&&v.error.code)});
