@@ -51,12 +51,46 @@ nav button:hover{color:#fff}
 <nav class="gone"><button id="again">Qaytadan</button><button id="mus">Musiqani o‘chirish</button></nav>
 <style>
 nav{transition:opacity .8s}
-#gate{position:fixed;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .7s;font:clamp(25px,7vw,36px)/1.4 Pacifico,"Snell Roundhand",cursive;text-shadow:0 0 24px #ff2d8f}
-#gate svg{width:min(38vw,150px);overflow:visible;animation:beat 1.25s ease-in-out infinite}
-#gate small{font:15px "JetBrains Mono",ui-monospace,monospace;color:var(--soft);text-shadow:none}
-@keyframes beat{0%,45%,100%{transform:scale(1)}14%{transform:scale(1.13)}26%{transform:scale(1.02)}34%{transform:scale(1.09)}}
+#gate{--w:min(80vw,350px,62vh);position:fixed;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding-top:9vh;transition:opacity .9s;font:15px "JetBrains Mono",ui-monospace,monospace;color:var(--soft)}
+#env{position:relative;width:var(--w);height:calc(var(--w)*.66);perspective:1100px;animation:float 4.5s ease-in-out infinite;filter:drop-shadow(0 22px 26px #0009) drop-shadow(0 0 34px #ff2d8f3d)}
+#env>*{position:absolute;left:0;top:0;width:100%}
+#env svg{display:block;width:100%;height:100%;overflow:visible}
+.bk{z-index:0;height:100%;border-radius:7px;background:linear-gradient(#7d1238,#4f0a25)}
+#let{z-index:1;left:5%!important;top:6%!important;width:90%!important;height:88%;padding:7% 6%;border-radius:4px;background:linear-gradient(170deg,#fffaf4,#fbe9e4);box-shadow:0 2px 10px #0005;color:#8d1140;text-align:center;transition:transform 1.25s cubic-bezier(.3,.8,.3,1) .85s;font:calc(var(--w)*.088)/1.35 Pacifico,"Snell Roundhand",cursive}
+#let i{display:block;font:italic calc(var(--w)*.05)/1.5 Georgia,"Times New Roman",serif;color:#a5486a;margin-top:2%}
+.pk{z-index:2;height:100%}
+#flap{height:59%;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.45,.05,.4,1) .25s,z-index 0s .62s;z-index:4}
+#flap svg{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#flap svg+svg{transform:rotateX(180deg)}
+#seal{left:50%!important;top:55%!important;width:19%!important;aspect-ratio:1;margin:-9.5% 0 0 -9.5%;z-index:5;transition:transform .35s ease-in,opacity .35s}
+#seal svg{animation:beat 1.5s ease-in-out infinite}
+#to{top:77%!important;z-index:3;text-align:center;color:#9b2350;font:calc(var(--w)*.062)/1.3 Pacifico,"Snell Roundhand",cursive}
+#gate small{font-size:15px;transition:opacity .3s}
+#gate.open #flap{transform:rotateX(180deg);z-index:0}
+#gate.open #let{transform:translateY(-66%)}
+#gate.open #seal{transform:scale(1.7);opacity:0}
+#gate.open #env{animation-play-state:paused}
+#gate.open small{opacity:0}
+@keyframes float{50%{transform:translateY(-9px) rotate(-.7deg)}}
+@keyframes beat{0%,45%,100%{transform:scale(1)}14%{transform:scale(1.09)}26%{transform:scale(1.01)}34%{transform:scale(1.06)}}
 </style>
-<button id="gate" class="gone"><svg viewBox="0 0 100 90" aria-hidden="true"><defs><radialGradient id="hg" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#ff9cc6"/><stop offset=".4" stop-color="#f0327f"/><stop offset="1" stop-color="#8d0a3d"/></radialGradient></defs><path fill="url(#hg)" d="M50 88C18 62 2 46 2 26 2 11 13 2 26 2c10 0 19 6 24 16C55 8 64 2 74 2c13 0 24 9 24 24 0 20-16 36-48 62Z"/><path d="M14 27c0-8 5-13 11-14" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/></svg><span id="gateT"></span><small>Ochish uchun yurakni bos</small></button>
+<button id="gate" aria-label="Konvertni ochish">
+<span id="env">
+ <span class="bk"></span>
+ <span id="let"><span id="gateT"></span><i>senga atalgan bir dasta gul bor…</i></span>
+ <span class="pk"><svg viewBox="0 0 300 198" preserveAspectRatio="none" aria-hidden="true"><defs>
+  <linearGradient id="g1" x2="1"><stop stop-color="#f3bccb"/><stop offset="1" stop-color="#e79db3"/></linearGradient><linearGradient id="g2" x1="1" x2="0"><stop stop-color="#efb2c3"/><stop offset="1" stop-color="#e298ae"/></linearGradient>
+  <linearGradient id="g3" x2="0" y2="1"><stop stop-color="#f9d3dc"/><stop offset="1" stop-color="#eeb0c1"/></linearGradient><linearGradient id="g4" x2="0" y2="1"><stop stop-color="#f1b9c8"/><stop offset="1" stop-color="#fbdbe3"/></linearGradient>
+  <linearGradient id="g5" x2="0" y2="1"><stop stop-color="#5d0c2c"/><stop offset="1" stop-color="#a81d50"/></linearGradient><filter id="sf" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="-1.5" stdDeviation="2.5" flood-color="#5a0f2c" flood-opacity=".45"/></filter></defs>
+  <path fill="url(#g1)" d="M0 7V191q0 7 7 7L154 108 7 1Q0 0 0 7Z"/><path fill="url(#g2)" d="M300 7V191q0 7-7 7L146 108 293 1q7-1 7 6Z"/>
+  <path fill="url(#g3)" filter="url(#sf)" d="M4 197 139 101q11-8 22 0L296 197q-1 1-4 1H8q-3 0-4-1Z"/></svg></span>
+ <span id="to"></span>
+ <span id="flap"><svg viewBox="0 0 300 117" preserveAspectRatio="none" aria-hidden="true"><path fill="#4a0a2455" d="M8 3H292L161 114q-11 9-22 0Z" transform="translate(0 4)"/><path fill="url(#g4)" d="M7 0H293q6 2 2 7L161 110q-11 9-22 0L5 7Q1 2 7 0Z"/><path fill="none" stroke="#fff" stroke-opacity=".55" d="M7 8 139 109q11 9 22 0L293 8"/></svg>
+  <svg viewBox="0 0 300 117" preserveAspectRatio="none" aria-hidden="true"><path fill="#f3bccb" d="M7 117H293q6-2 2-7L161 7q-11-9-22 0L5 110q-4 5 2 7Z"/><path fill="url(#g5)" d="M22 117H278L159 17q-9-7-18 0Z"/></svg></span>
+ <span id="seal"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="wx" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#e8486f"/><stop offset=".5" stop-color="#b3123f"/><stop offset="1" stop-color="#6d0624"/></radialGradient></defs>
+  <path fill="url(#wx)" d="M50 3c10-1 14 5 23 7s17 9 19 18 6 14 4 24-3 17-10 25-15 14-25 17-18 3-28 0-19-8-25-17S1 60 3 49s3-19 10-28S38 5 50 3Z"/><circle cx="50" cy="50" r="33" fill="#8f0c31" stroke="#5c0520" stroke-width="2"/><circle cx="50" cy="51.5" r="33" fill="none" stroke="#ff8fae" stroke-opacity=".5" stroke-width="1.5"/>
+  <path fill="#d42a59" stroke="#ff9db8" stroke-opacity=".6" stroke-width="1.2" d="M50 70C35 58 28 51 28 42c0-7 5-11 11-11 5 0 9 3 11 7 2-4 6-7 11-7 6 0 11 4 11 11 0 9-7 16-22 28Z"/></svg></span>
+</span><small>Ochish uchun konvertni bos</small></button>
 
 <script>
 {
@@ -436,7 +470,7 @@ const size=()=>{W2=innerWidth;H2=innerHeight;cv.width=W2*dpr;cv.height=H2*dpr;al
 let rz;addEventListener('resize',()=>{size();clearTimeout(rz);rz=setTimeout(targets,200)});
 const setO=(o,M,k)=>{gl.uniformMatrix4fv(U.uM,false,M);gl.uniform1f(U.uK,k);gl.uniform1i(U.uBase,o.base);gl.uniform1f(U.uRose,o.rose?1:0);gl.uniform1f(U.uSize,o.size);gl.uniform1f(U.uB,o.lum||.6);gl.uniform1f(U.uLang,o.lang||0);gl.uniform1f(U.uPr,o.free?1:o.veil?.45*ss(9,11,T)*(1-Math.min(1,mo*6)):ss(o.t0+o.dur*.95,o.t0+o.dur*1.55,T)*(1-Math.min(1,mo*6))*(1-Math.min(1,kick*2.4)));
  gl.uniform3fv(U.uC0,o.c[0]);gl.uniform3fv(U.uC1,o.c[1]);gl.uniform3fv(U.uC2,o.c[2])};
-let fn=0,go=0;const bloomOf=o=>o.bloom*(.08+.92*ss(o.t0+o.dur*.35,o.t0+o.dur*1.35,T))+(calm?0:.012*Math.sin(clock*1.1+o.spin));
+let fn=0,go=0,fall=0;const bloomOf=o=>o.bloom*(.08+.92*ss(o.t0+o.dur*.35,o.t0+o.dur*1.35,T))+(calm?0:.012*Math.sin(clock*1.1+o.spin));
 const shadow=()=>{gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,sfb);gl.viewport(0,0,SM,SM);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.uniformMatrix4fv(U.uV,false,LV);gl.uniformMatrix4fv(U.uP,false,LP);gl.uniform1f(U.uMesh,3);gl.uniform1f(U.uMo,mo);
  for(const o of objs){const k=Math.min(1,Math.max(0,(T-o.t0)/o.dur));if(!o.mesh||o.veil||k<.5)continue;setO(o,o.rose?roseM(o,calm?0:clock):I4,k);if(o.rose)gl.uniform1f(U.uBloom,bloomOf(o));gl.bindVertexArray(o.mesh.v);gl.drawElements(gl.TRIANGLES,o.mesh.n,gl.UNSIGNED_INT,0)}
@@ -451,7 +485,7 @@ const frame=()=>{
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb.m.f);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  gl.uniformMatrix4fv(U.uV,false,V);gl.uniformMatrix4fv(U.uP,false,P);gl.uniform1f(U.uT,clock);gl.uniform1f(U.uPx,f*cv.height/2);gl.uniform1i(U.uAt,0);gl.uniform1i(U.uTx,1);
  gl.uniform3f(U.uEye,...[0,1,2].map(i=>-(V[i*4]*V[12]+V[i*4+1]*V[13]+V[i*4+2]*V[14])));gl.uniform1f(U.uKick,kick);gl.uniform1f(U.uBeat,1+(calm?0:.035*Math.pow(Math.max(0,Math.sin(clock*4.4)),6)));
- const fl=fly.map(p=>{const y=6-((p.y+clock*p.v)%10);return mul(mul(TR(p.x+Math.sin(clock*.4+p.a)*.5,y-2.2,p.z,p.s),RY(clock*p.b+p.a)),RX(clock*p.b*.8+p.a))});
+ const fl=fly.map(p=>{const y=6-((p.y+clock*p.v)%10);return mul(mul(TR(p.x+Math.sin(clock*.4+p.a)*.5,y-2.2,p.z,p.s*Math.min(1,Math.max(0,fall*1.4-p.a*.06))),RY(clock*p.b+p.a)),RX(clock*p.b*.8+p.a))});
  for(const pass of[1,0]){gl.uniform1f(U.uMesh,pass);if(pass)gl.disable(gl.BLEND);else{gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}
   gl.uniform1f(U.uMo,mo);gl.uniform1f(U.uDim,1);gl.uniform1f(U.uFly,0);
   for(const o of objs){const k=Math.min(1,Math.max(0,(T-o.t0)/o.dur));if(!k||(pass&&(!o.mesh||o.veil||mo>.3||k<.5)))continue;
@@ -471,11 +505,11 @@ const hang=d=>{const q=mul(mul(P,V),TR(0,W,Z+.2)),x=(q[12]/q[15]*.5+.5)*W2,y=(.5
  const on=T>10&&!heart&&mo<.2;tag.classList.toggle('gone',!on);$('line').classList.toggle('gone',!on);$('end').classList.toggle('gone',!heart);
  const n=Math.max(0,Math.min(NAME.length,Math.floor((T-10.3)*8)));if(n!==typed){typed=n;tag.textContent=NAME.slice(0,n)||'\u00a0'}};
 
-const tick=ms=>{const dt=Math.min(.05,(ms-last)/1000||.016);slow=slow*.95+(ms-last||16)*.05;last=ms;clock+=dt;if(go&&T<30)T+=dt;
+const tick=ms=>{const dt=Math.min(.05,(ms-last)/1000||.016);slow=slow*.95+(ms-last||16)*.05;last=ms;clock+=dt;if(go&&T<30)T+=dt;if(go)fall=Math.min(1,fall+dt/2.5);
  if(slow>40&&dpr>1&&clock>2){dpr=Math.max(1,dpr*.75);slow=16;size()}
  mo=heart?Math.min(1,mo+dt/(calm?.01:2.6)):Math.max(0,mo-dt/(calm?.01:2.2));kick*=Math.exp(-dt*3.2);if(kick<.001)kick=0;
  frame();requestAnimationFrame(tick)};
-self.demo=(t,h=0)=>{T=clock=t;mo=heart=h;frame()};
+self.demo=(t,h=0)=>{fall=1;gate.style.display='none';T=clock=t;mo=heart=h;frame()};
 if(!location.hash.includes('still'))requestAnimationFrame(tick);
 
 /* ---------- so‘zlar ---------- */
@@ -524,16 +558,16 @@ const render=async()=>{const c=new(self.OfflineAudioContext||webkitOfflineAudioC
  /* oxirgi aks-sado boshiga qo‘shiladi: kuy uzilmay takrorlanadi */
  const n=Math.round(LEN*SR),b=ac.createBuffer(2,n,SR);let pk=0;for(let k=0;k<2;k++){const a=x.getChannelData(k),d=b.getChannelData(k);d.set(a.subarray(0,n));for(let i=n;i<a.length;i++)d[i-n]+=a[i];for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]))}
  for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]*=.8/pk}return b};
-const play=async()=>{if(!ac)return;const b=await song;if(!b||!on||!go)return;try{src?.stop()}catch(e){}src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(out_);const t=ac.currentTime;out_.gain.cancelScheduledValues(t);out_.gain.setValueAtTime(.0001,t);out_.gain.linearRampToValueAtTime(.85,t+1.6);src.start(t)};
+const play=async()=>{if(!ac)return;const b=await song;if(!b||!on||!opened)return;try{src?.stop()}catch(e){}src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(out_);const t=ac.currentTime;out_.gain.cancelScheduledValues(t);out_.gain.setValueAtTime(.0001,t);out_.gain.linearRampToValueAtTime(.85,t+1.6);src.start(t)};
 const chime=()=>{if(on&&ac?.state==='running')[86,90,93,98].forEach((m,i)=>piano(ac,ac.destination,m,ac.currentTime+i*.08,.07,1))};
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 try{ac=new(self.AudioContext||webkitAudioContext)();out_=ac.createGain();out_.connect(ac.destination);song=render().catch(()=>0)}catch(e){ac=0}
-const begin=()=>{if(go)return;go=1;if(calm)T=20;$('gate').classList.add('gone');say.classList.remove('off');document.querySelector('nav').classList.remove('gone');ac&&ac.resume();play()};
-/* brauzer ovozga darhol ruxsat bersa guldasta o‘zi ochiladi, bo‘lmasa bitta bosish kerak */
-$('gateT').textContent=NAME+', bu senga';$('gate').onclick=begin;
-setTimeout(()=>{if(ac&&ac.state==='running')begin();else if(!go)$('gate').classList.remove('gone')},350);
+/* konvert: bosilganda musiqa shu zahoti, guldasta esa xat chiqib bo‘lgach boshlanadi */
+let opened=0;const gate=$('gate');$('gateT').textContent=NAME;$('to').textContent=NAME+' uchun';
+gate.onclick=()=>{if(opened)return;opened=1;gate.classList.add('open');ac&&ac.resume();play();
+ setTimeout(()=>{gate.classList.add('gone');go=1;if(calm)T=20;say.classList.remove('off');document.querySelector('nav').classList.remove('gone')},calm?1500:3900)};
 $('mus').onclick=()=>{on=on?0:1;$('mus').textContent=on?'Musiqani o‘chirish':'Musiqani yoqish';if(!ac)return;if(on){ac.resume();if(!src)play()}else ac.suspend()};
-document.addEventListener('visibilitychange',()=>{if(!ac||!go)return;document.hidden?ac.suspend():on&&ac.resume()});
-self.dbg=()=>({go,on,st:ac&&ac.state,playing:!!src});self.songBuf=()=>song;
+document.addEventListener('visibilitychange',()=>{if(!ac||!opened)return;document.hidden?ac.suspend():on&&ac.resume()});
+self.dbg=()=>({go,on,opened,st:ac&&ac.state,playing:!!src});self.songBuf=()=>song;
 }
 </script></body></html>
