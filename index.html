@@ -25,7 +25,7 @@ button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 #say span{color:var(--soft);font-size:14px}
 #say.off{opacity:0}
 </style>
-<div id="say"><b id="sayT">Seni yaxshi ko‘raman</b><span id="sayL">o‘zbekcha</span></div>
+<div id="say" class="off"><b id="sayT">Seni yaxshi ko‘raman</b><span id="sayL">o‘zbekcha</span></div>
 
 <style>
 #line{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .6s}
@@ -48,7 +48,15 @@ nav button:hover{color:#fff}
 <svg id="line" class="gone" aria-hidden="true"><path id="str"/></svg>
 <button id="tag" class="gone" aria-label="Suxrobgul: yorliqni ochish"></button>
 <div id="end" class="gone"><p>seni yaxshi ko‘raman</p><small id="cnt"></small></div>
-<nav><button id="again">Qaytadan</button><button id="mus" aria-pressed="false">Musiqa</button></nav>
+<nav class="gone"><button id="again">Qaytadan</button><button id="mus">Musiqani o‘chirish</button></nav>
+<style>
+nav{transition:opacity .8s}
+#gate{position:fixed;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .7s;font:clamp(25px,7vw,36px)/1.4 Pacifico,"Snell Roundhand",cursive;text-shadow:0 0 24px #ff2d8f}
+#gate svg{width:min(38vw,150px);overflow:visible;animation:beat 1.25s ease-in-out infinite}
+#gate small{font:15px "JetBrains Mono",ui-monospace,monospace;color:var(--soft);text-shadow:none}
+@keyframes beat{0%,45%,100%{transform:scale(1)}14%{transform:scale(1.13)}26%{transform:scale(1.02)}34%{transform:scale(1.09)}}
+</style>
+<button id="gate" class="gone"><svg viewBox="0 0 100 90" aria-hidden="true"><defs><radialGradient id="hg" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#ff9cc6"/><stop offset=".4" stop-color="#f0327f"/><stop offset="1" stop-color="#8d0a3d"/></radialGradient></defs><path fill="url(#hg)" d="M50 88C18 62 2 46 2 26 2 11 13 2 26 2c10 0 19 6 24 16C55 8 64 2 74 2c13 0 24 9 24 24 0 20-16 36-48 62Z"/><path d="M14 27c0-8 5-13 11-14" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/></svg><span id="gateT"></span><small>Ochish uchun yurakni bos</small></button>
 
 <script>
 {
@@ -428,7 +436,7 @@ const size=()=>{W2=innerWidth;H2=innerHeight;cv.width=W2*dpr;cv.height=H2*dpr;al
 let rz;addEventListener('resize',()=>{size();clearTimeout(rz);rz=setTimeout(targets,200)});
 const setO=(o,M,k)=>{gl.uniformMatrix4fv(U.uM,false,M);gl.uniform1f(U.uK,k);gl.uniform1i(U.uBase,o.base);gl.uniform1f(U.uRose,o.rose?1:0);gl.uniform1f(U.uSize,o.size);gl.uniform1f(U.uB,o.lum||.6);gl.uniform1f(U.uLang,o.lang||0);gl.uniform1f(U.uPr,o.free?1:o.veil?.45*ss(9,11,T)*(1-Math.min(1,mo*6)):ss(o.t0+o.dur*.95,o.t0+o.dur*1.55,T)*(1-Math.min(1,mo*6))*(1-Math.min(1,kick*2.4)));
  gl.uniform3fv(U.uC0,o.c[0]);gl.uniform3fv(U.uC1,o.c[1]);gl.uniform3fv(U.uC2,o.c[2])};
-let fn=0;const bloomOf=o=>o.bloom*(.08+.92*ss(o.t0+o.dur*.35,o.t0+o.dur*1.35,T))+(calm?0:.012*Math.sin(clock*1.1+o.spin));
+let fn=0,go=0;const bloomOf=o=>o.bloom*(.08+.92*ss(o.t0+o.dur*.35,o.t0+o.dur*1.35,T))+(calm?0:.012*Math.sin(clock*1.1+o.spin));
 const shadow=()=>{gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,sfb);gl.viewport(0,0,SM,SM);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.uniformMatrix4fv(U.uV,false,LV);gl.uniformMatrix4fv(U.uP,false,LP);gl.uniform1f(U.uMesh,3);gl.uniform1f(U.uMo,mo);
  for(const o of objs){const k=Math.min(1,Math.max(0,(T-o.t0)/o.dur));if(!o.mesh||o.veil||k<.5)continue;setO(o,o.rose?roseM(o,calm?0:clock):I4,k);if(o.rose)gl.uniform1f(U.uBloom,bloomOf(o));gl.bindVertexArray(o.mesh.v);gl.drawElements(gl.TRIANGLES,o.mesh.n,gl.UNSIGNED_INT,0)}
@@ -463,7 +471,7 @@ const hang=d=>{const q=mul(mul(P,V),TR(0,W,Z+.2)),x=(q[12]/q[15]*.5+.5)*W2,y=(.5
  const on=T>10&&!heart&&mo<.2;tag.classList.toggle('gone',!on);$('line').classList.toggle('gone',!on);$('end').classList.toggle('gone',!heart);
  const n=Math.max(0,Math.min(NAME.length,Math.floor((T-10.3)*8)));if(n!==typed){typed=n;tag.textContent=NAME.slice(0,n)||'\u00a0'}};
 
-const tick=ms=>{const dt=Math.min(.05,(ms-last)/1000||.016);slow=slow*.95+(ms-last||16)*.05;last=ms;clock+=dt;if(T<30)T+=dt;
+const tick=ms=>{const dt=Math.min(.05,(ms-last)/1000||.016);slow=slow*.95+(ms-last||16)*.05;last=ms;clock+=dt;if(go&&T<30)T+=dt;
  if(slow>40&&dpr>1&&clock>2){dpr=Math.max(1,dpr*.75);slow=16;size()}
  mo=heart?Math.min(1,mo+dt/(calm?.01:2.6)):Math.max(0,mo-dt/(calm?.01:2.2));kick*=Math.exp(-dt*3.2);if(kick<.001)kick=0;
  frame();requestAnimationFrame(tick)};
@@ -472,7 +480,7 @@ if(!location.hash.includes('still'))requestAnimationFrame(tick);
 
 /* ---------- so‘zlar ---------- */
 let li=0;const say=$('say');
-setInterval(()=>{if(document.hidden)return;say.classList.add('off');setTimeout(()=>{li=(li+1)%LANGS.length;$('sayT').textContent=LANGS[li][0];$('sayL').textContent=LANGS[li][1];say.classList.toggle('off',!!heart)},350)},2300);
+setInterval(()=>{if(document.hidden)return;say.classList.add('off');setTimeout(()=>{li=(li+1)%LANGS.length;$('sayT').textContent=LANGS[li][0];$('sayL').textContent=LANGS[li][1];say.classList.toggle('off',!!heart||!go)},350)},2300);
 $('cnt').textContent=`dunyoning ${LANGS.length} tilida`;
 const pop=(x,y)=>{const[t,l]=LANGS[Math.random()*LANGS.length|0],e=document.createElement('div'),i=document.createElement('i');e.className='pop';e.textContent=t;i.textContent=l;e.append(i);
  e.style.left=Math.max(110,Math.min(W2-110,x))+'px';e.style.top=y+'px';document.body.append(e);setTimeout(()=>e.remove(),2100)};
@@ -487,15 +495,45 @@ cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.client
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(e.type==='pointerup'&&moved<9&&!pts.size){if(heart)open(0);else{pop(e.clientX,e.clientY);if(!calm)kick=.5;chime()}}};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.35,Math.min(1.3,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
 tag.onclick=()=>open(1);
-$('again').onclick=()=>{open(0);mo=0;yaw=pit=0;zoom=1;T=calm?20:0};
+$('again').onclick=()=>{open(0);mo=0;yaw=pit=0;zoom=1;T=calm?20:0;if(on)play()};
 
-/* ---------- musiqa qutichasi ---------- */
-let ac,bus,on=0,next=0,step=0;
-const note=(m,t,v=.16,l=2.2)=>{for(const[k,a]of[[1,1],[2,.35],[4.01,.12]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=440*2**((m-69)/12)*k;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v*a,t+.008);q.gain.exponentialRampToValueAtTime(.0004,t+l/Math.sqrt(k));o.connect(q).connect(bus);o.start(t);o.stop(t+l)}};
-const CH=[[53,60,65,69,72,76],[52,59,64,67,71,74],[50,57,62,65,69,72],[46,53,58,62,65,69]],PAT=[0,2,3,4,5,4,3,2],MEL={0:84,3:81,6:79,8:83,12:79,16:81,19:77,22:76,24:77,28:74};
-const chime=()=>{if(on)[84,88,91,96].forEach((m,i)=>note(m,ac.currentTime+i*.07,.07,1.6))};
-const sched=()=>{if(!on)return;while(next<ac.currentTime+.4){const c=CH[(step>>3)%4];note(c[PAT[step%8]],next,.1);if(step%64>=32&&MEL[step%32])note(MEL[step%32],next,.13,3);next+=.29;step++}setTimeout(sched,120)};
-$('mus').onclick=()=>{try{if(!ac){ac=new(self.AudioContext||webkitAudioContext)();bus=ac.createGain();const dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.37;fb.gain.value=.34;bus.connect(ac.destination);bus.connect(dl);dl.connect(fb).connect(dl);fb.connect(ac.destination)}
- on=on?0:1;if(on){ac.resume();next=ac.currentTime+.08;sched()}else ac.suspend();$('mus').textContent=on?'Musiqani o‘chirish':'Musiqa';$('mus').setAttribute('aria-pressed',!!on)}catch(e){on=0}};
+/* ---------- musiqa: pianino va torli cholg‘ular, original kuy, 72 bpm, Re major ---------- */
+let ac,out_,song,src,fade,on=1;
+const BPM=72,B=60/BPM,BARS=20,LEN=BARS*4*B,SR=32000,hz=m=>440*2**((m-69)/12);
+/* har takt: [bas, akkord ...] */
+const HARM=[[38,62,66,69,76],[43,62,66,71,74],[38,62,66,69,76],[45,62,64,69,74],
+ [38,62,66,69,76],[42,61,64,69,73],[43,62,66,71,74],[45,61,64,69,73],[47,62,66,69,74],[42,61,64,69,73],[43,62,66,71,74],[45,62,64,69,73],
+ [43,62,66,71,74],[45,61,64,69,76],[42,61,64,69,73],[47,62,66,69,74],[40,62,67,71,74],[43,62,64,70,74],[45,62,66,69,74],[45,62,64,67,73]];
+/* kuy: takt, zarb, nota, davomiyligi */
+const TUNE=[[4,0,78,1.5],[4,1.5,76,.5],[4,2,74,2],[5,0,73,1.5],[5,1.5,74,.5],[5,2,76,2],[6,0,74,1],[6,1,78,1],[6,2,81,1.5],[6,3.5,79,.5],[7,0,76,3],
+ [8,0,78,1.5],[8,1.5,79,.5],[8,2,81,1],[8,3,83,1],[9,0,81,2],[9,2,78,1],[9,3,76,1],[10,0,74,1.5],[10,1.5,76,.5],[10,2,78,2],[11,0,74,2],[11,2,73,2],
+ [12,0,83,1.5],[12,1.5,81,.5],[12,2,78,2],[13,0,81,1.5],[13,1.5,79,.5],[13,2,76,2],[14,0,78,1],[14,1,81,1],[14,2,85,2],[15,0,83,3],[15,3,81,1],
+ [16,0,79,1.5],[16,1.5,78,.5],[16,2,76,1],[16,3,79,1],[17,0,82,2],[17,2,79,1],[17,3,76,1],[18,0,78,3.5],[19,0,76,2],[19,2,73,2]];
+const piano=(c,to,m,t,v,hold)=>{const f=hz(m),d=Math.min(5,2.6*2**((66-m)/24))+hold*.5;for(let n=1;n<7;n++){const fr=f*n*Math.sqrt(1+.0004*n*n);if(fr>9000)break;const o=c.createOscillator(),g=c.createGain(),a=v*[0,1,.42,.2,.13,.06,.035][n]*(n>1?.5+v:1),l=d/n**.75;
+ o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.006);g.gain.exponentialRampToValueAtTime(a*.35,t+l*.28);g.gain.exponentialRampToValueAtTime(1e-4,t+l);o.connect(g).connect(to);o.start(t);o.stop(t+l+.02)}};
+const strings=(c,to,m,t,l,v)=>{for(const dt of[-6,5]){const o=c.createOscillator(),g=c.createGain(),p=c.createStereoPanner();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=dt;p.pan.value=dt/14;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(1.1,l*.4));g.gain.setValueAtTime(v,t+l*.8);g.gain.linearRampToValueAtTime(0,t+l+1);o.connect(g).connect(p).connect(to);o.start(t);o.stop(t+l+1.05)}};
+const render=async()=>{const c=new(self.OfflineAudioContext||webkitOfflineAudioContext)(2,Math.ceil((LEN+6)*SR),SR),dry=c.createGain(),wet=c.createGain(),cv=c.createConvolver(),lp=c.createBiquadFilter(),pn=c.createGain();
+ const ir=c.createBuffer(2,SR*3,SR);for(let k=0;k<2;k++){const d=ir.getChannelData(k);let y=0;for(let i=0;i<d.length;i++){const x=i/d.length;y+=(Math.random()*2-1-y)*(.55-.4*x);d[i]=y*(1-x)**3.2*Math.min(1,i/400)}}
+ cv.buffer=ir;wet.gain.value=.55;lp.type='lowpass';lp.frequency.value=1100;lp.Q.value=.3;pn.connect(dry);lp.connect(dry);dry.connect(c.destination);dry.connect(cv).connect(wet).connect(c.destination);
+ HARM.forEach((h,b)=>{const t=b*4*B,hi=b>=12&&b<18,q=b<4?.13:hi?.17:.15;piano(c,pn,h[0],t,q*1.5,2);piano(c,pn,h[0]+12,t+B*.5,q*.9,1);
+  [1,2,3,4,3,2].forEach((k,i)=>piano(c,pn,h[k]-(b<4?0:12)*(k<3?1:0),t+B*(1+i*.5)+(R()-.5)*.016,q*(.75+.2*R()),1));
+  if(b>1)for(let k=0;k<4;k++)strings(c,lp,k?h[k]:h[0]+12,t,4*B,(hi?.034:.022)*(b<4?.7:1))});
+ for(const[b,z,m,l]of TUNE){const t=(b*4+z)*B+(R()-.4)*.014;piano(c,pn,m,t,b>=12?.4:.34,l);if(b>=12){piano(c,pn,m-12,t+.01,.13,l);strings(c,lp,m-12,t,l*B,.03)}}
+ const x=await new Promise((ok,no)=>{c.oncomplete=e=>ok(e.renderedBuffer);const p=c.startRendering();p?.catch?.(no)});
+ /* oxirgi aks-sado boshiga qo‘shiladi: kuy uzilmay takrorlanadi */
+ const n=Math.round(LEN*SR),b=ac.createBuffer(2,n,SR);let pk=0;for(let k=0;k<2;k++){const a=x.getChannelData(k),d=b.getChannelData(k);d.set(a.subarray(0,n));for(let i=n;i<a.length;i++)d[i-n]+=a[i];for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]))}
+ for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]*=.8/pk}return b};
+const play=async()=>{if(!ac)return;const b=await song;if(!b||!on||!go)return;try{src?.stop()}catch(e){}src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(out_);const t=ac.currentTime;out_.gain.cancelScheduledValues(t);out_.gain.setValueAtTime(.0001,t);out_.gain.linearRampToValueAtTime(.85,t+1.6);src.start(t)};
+const chime=()=>{if(on&&ac?.state==='running')[86,90,93,98].forEach((m,i)=>piano(ac,ac.destination,m,ac.currentTime+i*.08,.07,1))};
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+try{ac=new(self.AudioContext||webkitAudioContext)();out_=ac.createGain();out_.connect(ac.destination);song=render().catch(()=>0)}catch(e){ac=0}
+const begin=()=>{if(go)return;go=1;if(calm)T=20;$('gate').classList.add('gone');say.classList.remove('off');document.querySelector('nav').classList.remove('gone');ac&&ac.resume();play()};
+/* brauzer ovozga darhol ruxsat bersa guldasta o‘zi ochiladi, bo‘lmasa bitta bosish kerak */
+$('gateT').textContent=NAME+', bu senga';$('gate').onclick=begin;
+setTimeout(()=>{if(ac&&ac.state==='running')begin();else if(!go)$('gate').classList.remove('gone')},350);
+$('mus').onclick=()=>{on=on?0:1;$('mus').textContent=on?'Musiqani o‘chirish':'Musiqani yoqish';if(!ac)return;if(on){ac.resume();if(!src)play()}else ac.suspend()};
+document.addEventListener('visibilitychange',()=>{if(!ac||!go)return;document.hidden?ac.suspend():on&&ac.resume()});
+self.dbg=()=>({go,on,st:ac&&ac.state,playing:!!src});self.songBuf=()=>song;
 }
 </script></body></html>
