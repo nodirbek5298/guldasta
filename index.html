@@ -29,7 +29,7 @@ button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 #hint,nav button,#gate small{text-shadow:0 1px 6px #14030f,0 0 14px #14030f}#hint,nav button{color:#ffc4dc}</style></head><body>
 <div id="bg" aria-hidden="true"><img id="bgF" src="media/bg.jpg" alt=""><img id="bgN" src="media/near.webp" alt=""></div><div id="halo"></div>
 <div id="stage" role="img" aria-label="Dunyo tillaridagi “seni yaxshi ko‘raman” so‘zlaridan yaratilgan 3D atirgullar guldastasi"></div>
-<audio id="song" src="media/song.m4a" loop preload="auto"></audio><div id="spark" class="gone"></div>
+<audio id="song" src="media/song.m4a" loop preload="none"></audio><div id="spark" class="gone"></div>
 
 <style>
 #say{position:fixed;top:max(20px,3.5vh);left:16px;right:16px;text-align:center;pointer-events:none;transition:opacity .35s}
@@ -225,6 +225,9 @@ Kuyayki|kechuacha
 Ez ji te hez dikim|kurdcha
 Меді хьо веза|x`.split('\n').filter(l=>!l.endsWith('|x')).map(l=>l.split('|'));
 
+const ENGINE='Sof WebGL';
+/* ?test bilan ochilsa, yuklanish vaqtini ko‘rsatadi */
+const shown=performance.now();const report=()=>{if(!/[?&]test/.test(location.search))return;requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=document.createElement('div'),kb=performance.getEntriesByType('resource').filter(r=>!/song|near|bg/.test(r.name)).reduce((a,r)=>a+(r.encodedBodySize||0),0)/1024;e.style.cssText='position:fixed;left:8px;top:8px;z-index:20;padding:8px 11px;border-radius:8px;background:#000c;color:#fff;font:13px/1.5 ui-monospace,monospace;pointer-events:none;text-align:left';e.innerText=ENGINE+'\nkonvert: '+(shown/1000).toFixed(2)+' s\n3D tayyor: '+(performance.now()/1000).toFixed(2)+' s\nkod va ma’lumot: '+Math.round(kb)+' KB';document.body.append(e);self.loadInfo=e.innerText}))};
 const $=i=>document.getElementById(i),stage=$('stage'),say=$('say'),tag=$('tag'),nav=document.querySelector('nav'),spark=$('spark'),gate=$('gate'),song=$('song'),note=$('note');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('gateT').textContent=NAME;$('to').textContent=NAME+' uchun';$('endT').textContent=FINAL;$('cnt').textContent=`${LANGS.length} tilda: seni yaxshi ko‘raman`;
@@ -447,7 +450,7 @@ const start=async()=>{try{light=await Promise.race([fetch('light.bin').then(r=>r
  try{await Promise.race([Promise.all([document.fonts.load('40px Pacifico',NAME),document.fonts.load('600 30px "JetBrains Mono"','aя')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  paint();paintStrip();sample();
  try{D=prepare();X=boot(false)}catch(e){console.error(e);return fallback()}
- ready=1;requestAnimationFrame(tick);begin();
+ X.draw&&(camera(),X.draw());ready=1;if(!opened){song.preload='auto';song.load()}report();requestAnimationFrame(tick);begin();
  document.fonts.ready.then(()=>{paint();paintStrip();sample();if(X){X.retex();X.retarget()}})};
 requestAnimationFrame(()=>setTimeout(start,50));
 self.dbg=()=>({T:+T.toFixed(1),yaw:+yaw.toFixed(2),pit:+pit.toFixed(2),sel,read:read.size,mo:+mo.toFixed(2),losses,dpr:+dpr.toFixed(2),low:X&&X.low,ready,go,song:!song.paused,light:!!light});
