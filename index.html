@@ -4,7 +4,6 @@
 <meta name="claude:search" content="An interactive 3D bouquet of pink roses built entirely from the words 'I love you' in about a hundred languages, on a dark magenta night. Letters fly together, the roses bloom, and a gift tag shows the name Sevinch. Tapping the tag turns the bouquet into a beating heart. A romantic greeting page, digital flower card, ASCII-style typographic flowers.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Pacifico&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#ffe3f1;--soft:#e59cc0;--pink:#ff4fa0}
 *{box-sizing:border-box;min-width:0}
@@ -93,7 +92,17 @@ nav{transition:opacity .8s}
 </span><small>Ochish uchun konvertni bos</small></button>
 
 <script>
-{
+/* yengil qism: konvert darhol ishlaydi, shriftlar sahifani kutdirmaydi */
+const GATE={opened:0,at:0,ac:null,start:null,font:null},FONTS='https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Pacifico&display=swap';
+{const l=document.createElement('link');l.rel='stylesheet';l.href=FONTS;l.onload=()=>{GATE.fontReady=1;GATE.font&&GATE.font()};document.head.append(l);
+ const g=document.getElementById('gate');document.getElementById('gateT').textContent='Sevinch';document.getElementById('to').textContent='Sevinch uchun';
+ g.onclick=()=>{if(GATE.opened)return;GATE.opened=1;GATE.at=performance.now();g.classList.add('open');
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{GATE.ac=GATE.ac||new(window.AudioContext||webkitAudioContext)();GATE.ac.resume()}catch(e){}
+  if(GATE.start)GATE.start()}}
+</script>
+<script>
+const main=()=>{
 /* ====== Ismni shu yerda o‘zgartiring ====== */
 const NAME='Sevinch';
 
@@ -203,7 +212,7 @@ Ez ji te hez dikim|kurdcha
 
 const $=i=>document.getElementById(i),cv=$('c'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
-if(!gl){$('tag').textContent=NAME;$('tag').className='';$('tag').style.cssText='left:50%;top:50%;translate:-50% -50%';throw Error('WebGL2 yo‘q')}
+if(!gl)throw Error('WebGL2 yo‘q');
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,TAU=Math.PI*2;
 
 /* ---------- harflar atlasi ---------- */
@@ -423,7 +432,8 @@ const SM=2048,stx=gl.createTexture(),sfb=gl.createFramebuffer();gl.activeTexture
 for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,a,b);
 gl.bindFramebuffer(gl.FRAMEBUFFER,sfb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,stx,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 const atx=gl.createTexture();upAtlas();sample();targets();
-Promise.all([document.fonts.load('40px Pacifico',NAME),document.fonts.load('600 40px "JetBrains Mono"','aя')]).then(()=>{g.clearRect(0,0,at.width,at.height);for(const[c,i]of map)paint(c,i);upAtlas();sample();targets()}).catch(()=>{});
+const refont=()=>Promise.all([document.fonts.load('40px Pacifico',NAME),document.fonts.load('600 40px "JetBrains Mono"','aя')]).then(()=>{g.clearRect(0,0,at.width,at.height);for(const[c,i]of map)paint(c,i);upAtlas();sample();targets()}).catch(()=>{});
+refont();GATE.font=refont;if(GATE.fontReady)refont();
 
 /* ---------- matritsalar ---------- */
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
@@ -490,7 +500,7 @@ const frame=()=>{
   gl.uniform1f(U.uMo,mo);gl.uniform1f(U.uDim,1);gl.uniform1f(U.uFly,0);
   for(const o of objs){const k=Math.min(1,Math.max(0,(T-o.t0)/o.dur));if(!k||(pass&&(!o.mesh||o.veil||mo>.3||k<.5)))continue;
    setO(o,o.rose?roseM(o,calm?0:clock):I4,k);if(o.rose)gl.uniform1f(U.uBloom,bloomOf(o));
-   if(pass){gl.bindVertexArray(o.mesh.v);gl.drawElements(gl.TRIANGLES,o.mesh.n,gl.UNSIGNED_INT,0)}else{if(o.veil&&k>.5&&mo<.3){gl.uniform1f(U.uMesh,2);gl.bindVertexArray(o.mesh.v);gl.drawElements(gl.TRIANGLES,o.mesh.n,gl.UNSIGNED_INT,0);gl.uniform1f(U.uMesh,0)}gl.bindVertexArray(o.v);gl.drawArrays(gl.POINTS,0,o.n)}}
+   if(pass){gl.bindVertexArray(o.mesh.v);gl.drawElements(gl.TRIANGLES,o.mesh.n,gl.UNSIGNED_INT,0)}else{if(o.veil&&k>.5&&mo<.3){gl.uniform1f(U.uMesh,2);gl.bindVertexArray(o.mesh.v);gl.drawElements(gl.TRIANGLES,o.mesh.n,gl.UNSIGNED_INT,0);gl.uniform1f(U.uMesh,0)}const hid=!o.veil&&mo===0&&kick===0&&T>o.t0+o.dur*1.55;gl.bindVertexArray(o.v);if(!hid)gl.drawArrays(gl.POINTS,0,o.n);else if(o.rose)gl.drawArrays(gl.POINTS,o.n-110,110)}}
   gl.uniform1f(U.uMo,0);gl.uniform1f(U.uKick,0);gl.uniform1f(U.uFly,1);
   fl.forEach((M,i)=>{const p=fly[i];setO(leaf,M,1);gl.uniform1f(U.uDim,.45+.55*Math.min(1,p.s));gl.bindVertexArray(pass?leaf.mesh.v:leaf.v);if(pass)gl.drawElements(gl.TRIANGLES,leaf.mesh.n,gl.UNSIGNED_INT,0);else gl.drawArrays(gl.POINTS,0,leaf.n)});
   gl.uniform1f(U.uKick,kick)}
@@ -558,16 +568,19 @@ const render=async()=>{const c=new(self.OfflineAudioContext||webkitOfflineAudioC
  /* oxirgi aks-sado boshiga qo‘shiladi: kuy uzilmay takrorlanadi */
  const n=Math.round(LEN*SR),b=ac.createBuffer(2,n,SR);let pk=0;for(let k=0;k<2;k++){const a=x.getChannelData(k),d=b.getChannelData(k);d.set(a.subarray(0,n));for(let i=n;i<a.length;i++)d[i-n]+=a[i];for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]))}
  for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]*=.8/pk}return b};
-const play=async()=>{if(!ac)return;const b=await song;if(!b||!on||!opened)return;try{src?.stop()}catch(e){}src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(out_);const t=ac.currentTime;out_.gain.cancelScheduledValues(t);out_.gain.setValueAtTime(.0001,t);out_.gain.linearRampToValueAtTime(.85,t+1.6);src.start(t)};
+const play=async()=>{if(!ac)return;const b=await song;if(!b||!on||!GATE.opened)return;try{src?.stop()}catch(e){}src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(out_);const t=ac.currentTime;out_.gain.cancelScheduledValues(t);out_.gain.setValueAtTime(.0001,t);out_.gain.linearRampToValueAtTime(.85,t+1.6);src.start(t)};
 const chime=()=>{if(on&&ac?.state==='running')[86,90,93,98].forEach((m,i)=>piano(ac,ac.destination,m,ac.currentTime+i*.08,.07,1))};
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-try{ac=new(self.AudioContext||webkitAudioContext)();out_=ac.createGain();out_.connect(ac.destination);song=render().catch(()=>0)}catch(e){ac=0}
+try{ac=GATE.ac=GATE.ac||new(self.AudioContext||webkitAudioContext)();out_=ac.createGain();out_.connect(ac.destination);song=render().catch(()=>0)}catch(e){ac=0}
 /* konvert: bosilganda musiqa shu zahoti, guldasta esa xat chiqib bo‘lgach boshlanadi */
-let opened=0;const gate=$('gate');$('gateT').textContent=NAME;$('to').textContent=NAME+' uchun';
-gate.onclick=()=>{if(opened)return;opened=1;gate.classList.add('open');ac&&ac.resume();play();
- setTimeout(()=>{gate.classList.add('gone');go=1;if(calm)T=20;say.classList.remove('off');document.querySelector('nav').classList.remove('gone')},calm?1500:3900)};
+const gate=$('gate');
+GATE.start=()=>{play();const w=Math.max(0,(calm?1500:3900)-(performance.now()-GATE.at));setTimeout(()=>{gate.classList.add('gone');go=1;if(calm)T=20;say.classList.remove('off');document.querySelector('nav').classList.remove('gone')},w)};
 $('mus').onclick=()=>{on=on?0:1;$('mus').textContent=on?'Musiqani o‘chirish':'Musiqani yoqish';if(!ac)return;if(on){ac.resume();if(!src)play()}else ac.suspend()};
-document.addEventListener('visibilitychange',()=>{if(!ac||!opened)return;document.hidden?ac.suspend():on&&ac.resume()});
-self.dbg=()=>({go,on,opened,st:ac&&ac.state,playing:!!src});self.songBuf=()=>song;
-}
+document.addEventListener('visibilitychange',()=>{if(!ac||!GATE.opened)return;document.hidden?ac.suspend():on&&ac.resume()});
+if(GATE.opened)GATE.start();
+self.dbg=()=>({go,on,opened:GATE.opened,st:ac&&ac.state,playing:!!src});self.songBuf=()=>song;
+};
+const fail=e=>{console.error(e);const b=document.getElementById('sayT'),l=document.getElementById('sayL'),show=()=>{document.getElementById('gate').classList.add('gone');document.getElementById('say').className='';b.textContent='Bu brauzerda 3D ochilmadi';l.textContent='Chrome yoki Safari’da ochib ko‘ring · '+String(e&&e.message||e).slice(0,120)};GATE.start=()=>setTimeout(show,2600);if(GATE.opened)GATE.start()};
+/* avval konvert chizilsin, keyin og‘ir qism */
+requestAnimationFrame(()=>setTimeout(()=>{try{main()}catch(e){fail(e)}},60));
 </script></body></html>
